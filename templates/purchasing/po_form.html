@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Dockline{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_subtitle %}Supplier, warehouse, and lines{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-body">
+    <form method="post" class="stack">
+      {% csrf_token %}
+      <div class="form-grid">
+        {% for field in form %}
+        <div class="field {% if field.name == 'notes' %}full{% endif %}">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {{ field.errors }}
+        </div>
+        {% endfor %}
+      </div>
+      {{ formset.management_form }}
+      <h3 style="margin:0.4rem 0 0;font-size:0.95rem">Lines</h3>
+      <table class="data">
+        <thead><tr><th>Product</th><th>Qty ordered</th><th>Unit cost</th><th>Delete</th></tr></thead>
+        <tbody>
+          {% for f in formset %}
+          <tr>
+            <td>{{ f.id }}{{ f.product }}</td>
+            <td>{{ f.quantity_ordered }}</td>
+            <td>{{ f.unit_cost }}</td>
+            <td>{% if f.DELETE %}{{ f.DELETE }}{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="actions">
+        <button class="btn" type="submit">Save purchase order</button>
+        <a class="btn btn-secondary" href="{% url 'purchasing:po_list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

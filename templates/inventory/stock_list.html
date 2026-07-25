@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Stock on hand · Dockline{% endblock %}
+{% block page_title %}Stock on hand{% endblock %}
+{% block page_subtitle %}Balances by warehouse and SKU{% endblock %}
+{% block top_actions %}
+  <a class="btn btn-secondary btn-sm" href="{% url 'inventory:adjustment_create' %}">Post adjustment</a>
+  <a class="btn btn-sm" href="{% url 'inventory:transfer_create' %}">New transfer</a>
+{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <form method="get">
+    <input class="form-control" style="min-width:220px" type="search" name="q" value="{{ q }}" placeholder="Search SKU or name">
+    <select class="form-control" name="warehouse" style="width:auto">
+      <option value="">All warehouses</option>
+      {% for w in warehouses %}
+      <option value="{{ w.id }}" {% if warehouse_id == w.id|stringformat:"s" %}selected{% endif %}>{{ w.code }}</option>
+      {% endfor %}
+    </select>
+    <label class="muted" style="display:flex;align-items:center;gap:0.35rem">
+      <input type="checkbox" name="low" value="1" {% if low_only %}checked{% endif %}> Low stock only
+    </label>
+    <button class="btn btn-secondary" type="submit">Filter</button>
+  </form>
+</div>
+<section class="panel">
+  <div class="panel-body" style="padding:0">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Product</th>
+          <th>Warehouse</th>
+          <th class="num">On hand</th>
+          <th class="num">Reorder</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in balances %}
+        <tr>
+          <td class="mono"><a href="{% url 'catalog:product_detail' b.product_id %}">{{ b.product.sku }}</a></td>
+          <td>{{ b.product.name }}</td>
+          <td>{{ b.warehouse.code }}</td>
+          <td class="num">{{ b.quantity_on_hand }}</td>
+          <td class="num">
+            {% if b.product.reorder_level and b.quantity_on_hand <= b.product.reorder_level %}
+              <span class="badge badge-low">{{ b.product.reorder_level }}</span>
+            {% else %}
+              {{ b.product.reorder_level }}
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="empty">No stock balances match this filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

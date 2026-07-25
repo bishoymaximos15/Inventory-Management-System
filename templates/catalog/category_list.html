@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Categories · Dockline{% endblock %}
+{% block page_title %}Categories{% endblock %}
+{% block page_subtitle %}{% endblock %}
+{% block content %}
+<div class="layout-2">
+  <section class="panel">
+    <div class="panel-head"><h2>Existing categories</h2></div>
+    <div class="panel-body" style="padding:0">
+      <table class="data">
+        <thead><tr><th>Name</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for c in categories %}
+          <tr>
+            <td>{{ c.name }}</td>
+            <td>{% if c.is_active %}Active{% else %}Inactive{% endif %}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="2" class="empty">No categories yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Add category</h2></div>
+    <div class="panel-body">
+      <form method="post" class="stack">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+        </div>
+        {% endfor %}
+        <button class="btn" type="submit">Save category</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% load static humanize %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dockline{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">WMS</span>
+      <span class="brand-name">Dockline</span>
+      <span class="brand-tag">Cairo · Alexandria stock control</span>
+    </div>
+
+    <nav class="nav-group">
+      <div class="nav-label">Daily</div>
+      <a class="nav-link {% if request.resolver_match.app_name == 'dashboard' %}is-active{% endif %}" href="{% url 'dashboard:home' %}">Overview</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'stock_list' %}is-active{% endif %}" href="{% url 'inventory:stock_list' %}">
+        Stock on hand
+        {% if nav_low_stock_count %}<span class="nav-badge">{{ nav_low_stock_count }}</span>{% endif %}
+      </a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'movement_list' %}is-active{% endif %}" href="{% url 'inventory:movement_list' %}">Movements</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'transfer_list' or request.resolver_match.url_name == 'transfer_detail' or request.resolver_match.url_name == 'transfer_create' or request.resolver_match.url_name == 'transfer_complete' %}is-active{% endif %}" href="{% url 'inventory:transfer_list' %}">Transfers</a>
+    </nav>
+
+    <nav class="nav-group">
+      <div class="nav-label">Orders</div>
+      <a class="nav-link {% if request.resolver_match.app_name == 'purchasing' %}is-active{% endif %}" href="{% url 'purchasing:po_list' %}">Purchasing</a>
+      <a class="nav-link {% if request.resolver_match.app_name == 'sales' %}is-active{% endif %}" href="{% url 'sales:so_list' %}">Sales orders</a>
+    </nav>
+
+    <nav class="nav-group">
+      <div class="nav-label">Records</div>
+      <a class="nav-link {% if request.resolver_match.app_name == 'catalog' %}is-active{% endif %}" href="{% url 'catalog:product_list' %}">Products</a>
+      <a class="nav-link {% if request.resolver_match.app_name == 'warehouses' %}is-active{% endif %}" href="{% url 'warehouses:list' %}">Warehouses</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'supplier_list' or request.resolver_match.url_name == 'supplier_create' or request.resolver_match.url_name == 'supplier_edit' %}is-active{% endif %}" href="{% url 'partners:supplier_list' %}">Suppliers</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'customer_list' or request.resolver_match.url_name == 'customer_create' or request.resolver_match.url_name == 'customer_edit' %}is-active{% endif %}" href="{% url 'partners:customer_list' %}">Customers</a>
+    </nav>
+
+    <div class="sidebar-foot">
+      Signed in as {{ user.get_username }}<br>
+      <a href="{% url 'accounts:profile' %}">Profile</a> ·
+      <form method="post" action="{% url 'accounts:logout' %}" style="display:inline">
+        {% csrf_token %}
+        <button type="submit" class="linklike">Sign out</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1>{% block page_title %}Overview{% endblock %}</h1>
+        <p>{% block page_subtitle %}{% endblock %}</p>
+      </div>
+      <div class="topbar-meta">
+        <span class="mono">{{ today|date:"Y-m-d" }}</span>
+        {% block top_actions %}{% endblock %}
+      </div>
+    </header>
+
+    <main class="content">
+      {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+        <div class="flash flash-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% else %}
+  {% block auth %}{% endblock %}
+{% endif %}
+</body>
+</html>

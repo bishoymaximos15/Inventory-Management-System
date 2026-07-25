@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Dockline{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_subtitle %}{% endblock %}
+{% block content %}
+<section class="panel" style="max-width:820px">
+  <div class="panel-body">
+    <form method="post" class="stack">
+      {% csrf_token %}
+      <div class="form-grid">
+        {% for field in form %}
+        <div class="field {% if field.name == 'description' or field.name == 'name' %}full{% endif %}">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {{ field.errors }}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="actions">
+        <button class="btn" type="submit">Save product</button>
+        <a class="btn btn-secondary" href="{% url 'catalog:product_list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

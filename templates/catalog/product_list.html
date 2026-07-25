@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Products · Dockline{% endblock %}
+{% block page_title %}Product catalog{% endblock %}
+{% block page_subtitle %}Cost, sell price, reorder levels{% endblock %}
+{% block top_actions %}
+  <a class="btn btn-secondary btn-sm" href="{% url 'catalog:category_list' %}">Categories</a>
+  <a class="btn btn-sm" href="{% url 'catalog:product_create' %}">New product</a>
+{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <form method="get">
+    <input class="form-control" style="min-width:220px" type="search" name="q" value="{{ q }}" placeholder="Search SKU, name, barcode">
+    <select class="form-control" name="category" style="width:auto">
+      <option value="">All categories</option>
+      {% for c in categories %}
+      <option value="{{ c.id }}" {% if category_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-secondary" type="submit">Filter</button>
+  </form>
+</div>
+<section class="panel">
+  <div class="panel-body" style="padding:0">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Name</th>
+          <th>Category</th>
+          <th>Unit</th>
+          <th class="num">Cost</th>
+          <th class="num">Sell</th>
+          <th class="num">Reorder</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td><a class="mono" href="{% url 'catalog:product_detail' p.pk %}">{{ p.sku }}</a></td>
+          <td>{{ p.name }}</td>
+          <td>{{ p.category.name }}</td>
+          <td>{{ p.unit.code }}</td>
+          <td class="num">{{ p.cost_price }}</td>
+          <td class="num">{{ p.sell_price }}</td>
+          <td class="num">{{ p.reorder_level }}</td>
+          <td>{% if p.is_active %}<span class="badge badge-completed">Active</span>{% else %}<span class="badge badge-cancelled">Inactive</span>{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="empty">No products found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

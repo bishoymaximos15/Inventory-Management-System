@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Receive {{ order.number }} · Dockline{% endblock %}
+{% block page_title %}Receive goods{% endblock %}
+{% block page_subtitle %}Receive against {{ order.number }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-body">
+    <form method="post" class="stack">
+      {% csrf_token %}
+      <table class="data">
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Product</th>
+            <th class="num">Open</th>
+            <th class="num">Receive now</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for line in lines %}
+          <tr>
+            <td class="mono">{{ line.product.sku }}</td>
+            <td>{{ line.product.name }}</td>
+            <td class="num">{{ line.quantity_open }}</td>
+            <td class="num">
+              <input class="form-control" style="max-width:120px;margin-left:auto" type="number" step="0.01" min="0" name="qty_{{ line.id }}" value="{{ line.quantity_open }}">
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="field">
+        <label for="notes">Notes</label>
+        <textarea class="form-control" id="notes" name="notes" rows="3"></textarea>
+      </div>
+      <div class="actions">
+        <button class="btn" type="submit">Post receipt</button>
+        <a class="btn btn-secondary" href="{% url 'purchasing:po_detail' order.pk %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ order.number }} · Dockline{% endblock %}
+{% block page_title %}{{ order.number }}{% endblock %}
+{% block page_subtitle %}{{ order.customer.name }} · ship from {{ order.warehouse.code }}{% endblock %}
+{% block top_actions %}
+  <div class="actions">
+    {% if order.status == 'DRAFT' %}
+    <form method="post" action="{% url 'sales:so_confirm' order.pk %}">{% csrf_token %}<button class="btn btn-sm" type="submit">Confirm order</button></form>
+    {% endif %}
+    {% if order.status == 'CONFIRMED' or order.status == 'PARTIAL' %}
+    <a class="btn btn-sm" href="{% url 'sales:so_ship' order.pk %}">Ship</a>
+    {% endif %}
+  </div>
+{% endblock %}
+{% block content %}
+<section class="panel" style="margin-bottom:1rem">
+  <div class="panel-body form-grid">
+    <div><span class="muted">Status</span><div><span class="badge badge-{{ order.status|lower }}">{{ order.get_status_display }}</span></div></div>
+    <div><span class="muted">Order date</span><div class="mono">{{ order.order_date }}</div></div>
+    <div><span class="muted">Required</span><div class="mono">{{ order.required_date|default:"—" }}</div></div>
+    <div><span class="muted">Total</span><div>{{ order.total_amount }}</div></div>
+    <div class="full"><span class="muted">Notes</span><div>{{ order.notes|default:"—" }}</div></div>
+  </div>
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>Order lines</h2></div>
+  <div class="panel-body" style="padding:0">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Product</th>
+          <th class="num">Ordered</th>
+          <th class="num">Shipped</th>
+          <th class="num">Open</th>
+          <th class="num">Unit price</th>
+          <th class="num">Line total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for line in lines %}
+        <tr>
+          <td class="mono">{{ line.product.sku }}</td>
+          <td>{{ line.product.name }}</td>
+          <td class="num">{{ line.quantity_ordered }}</td>
+          <td class="num">{{ line.quantity_shipped }}</td>
+          <td class="num">{{ line.quantity_open }}</td>
+          <td class="num">{{ line.unit_price }}</td>
+          <td class="num">{{ line.line_total }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="empty">No lines.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

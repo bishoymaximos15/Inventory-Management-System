@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Profile · Dockline{% endblock %}
+{% block page_title %}Profile{% endblock %}
+{% block content %}
+<div class="panel" style="max-width:520px">
+  <div class="panel-body stack">
+    <div><span class="muted">Username</span><div>{{ user.username }}</div></div>
+    <div><span class="muted">Name</span><div>{{ user.get_full_name|default:"—" }}</div></div>
+    <div><span class="muted">Email</span><div>{{ user.email|default:"—" }}</div></div>
+    <div><span class="muted">Role</span><div>{% if profile %}{{ profile.get_role_display }}{% else %}Staff{% endif %}</div></div>
+  </div>
+</div>
+{% endblock %}

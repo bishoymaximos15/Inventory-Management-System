@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Warehouses · Dockline{% endblock %}
+{% block page_title %}Warehouses{% endblock %}
+{% block page_subtitle %}{% endblock %}
+{% block top_actions %}<a class="btn btn-sm" href="{% url 'warehouses:create' %}">New warehouse</a>{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-body" style="padding:0">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Name</th>
+          <th>City</th>
+          <th class="num">SKUs</th>
+          <th class="num">Units</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for w in warehouses %}
+        <tr>
+          <td><a class="mono" href="{% url 'warehouses:detail' w.pk %}">{{ w.code }}</a></td>
+          <td>{{ w.name }}</td>
+          <td>{{ w.city|default:"—" }}</td>
+          <td class="num">{{ w.sku_count }}</td>
+          <td class="num">{{ w.total_units|default:0 }}</td>
+          <td>{% if w.is_active %}<span class="badge badge-completed">Active</span>{% else %}<span class="badge badge-cancelled">Inactive</span>{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="empty">No warehouses yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

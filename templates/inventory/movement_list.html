@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Movements · Dockline{% endblock %}
+{% block page_title %}Stock movements{% endblock %}
+{% block page_subtitle %}Stock change history{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <form method="get">
+    <input class="form-control" style="min-width:240px" type="search" name="q" value="{{ q }}" placeholder="SKU, reference, notes">
+    <button class="btn btn-secondary" type="submit">Search</button>
+  </form>
+</div>
+<section class="panel">
+  <div class="panel-body" style="padding:0">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>When</th>
+          <th>Type</th>
+          <th>SKU</th>
+          <th>Warehouse</th>
+          <th class="num">Qty</th>
+          <th class="num">Balance after</th>
+          <th>Reference</th>
+          <th>By</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in movements %}
+        <tr>
+          <td class="mono">{{ m.created_at|date:"Y-m-d H:i" }}</td>
+          <td>{{ m.get_movement_type_display }}</td>
+          <td class="mono">{{ m.product.sku }}</td>
+          <td>{{ m.warehouse.code }}</td>
+          <td class="num">{{ m.quantity }}</td>
+          <td class="num">{{ m.balance_after }}</td>
+          <td class="mono">{{ m.reference|default:"—" }}</td>
+          <td>{{ m.created_by|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="empty">No movements found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

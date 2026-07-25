@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Overview · Dockline{% endblock %}
+{% block page_title %}Overview{% endblock %}
+{% block page_subtitle %}Stock value, open orders, and low stock{% endblock %}
+{% block top_actions %}
+  <a class="btn btn-secondary btn-sm" href="{% url 'purchasing:po_create' %}">New PO</a>
+  <a class="btn btn-sm" href="{% url 'sales:so_create' %}">New sales order</a>
+{% endblock %}
+{% block content %}
+<section class="grid-kpi">
+  <article class="kpi">
+    <div class="kpi-label">Inventory value (EGP)</div>
+    <div class="kpi-value">{{ inventory_value|floatformat:0|intcomma }}</div>
+    <div class="kpi-note">At cost, all warehouses</div>
+  </article>
+  <article class="kpi">
+    <div class="kpi-label">Active SKUs</div>
+    <div class="kpi-value">{{ sku_count }}</div>
+    <div class="kpi-note">{{ warehouse_count }} warehouses</div>
+  </article>
+  <article class="kpi">
+    <div class="kpi-label">Open POs</div>
+    <div class="kpi-value">{{ open_pos }}</div>
+    <div class="kpi-note">Ordered or partially received</div>
+  </article>
+  <article class="kpi">
+    <div class="kpi-label">Open sales orders</div>
+    <div class="kpi-value">{{ open_sos }}</div>
+    <div class="kpi-note">{{ orders_today }} dated today</div>
+  </article>
+</section>
+
+<div class="layout-2">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Below reorder level</h2>
+      <a href="{% url 'inventory:stock_list' %}?low=1">View all</a>
+    </div>
+    <div class="panel-body" style="padding:0">
+      {% if low_stock %}
+      <table class="data">
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Warehouse</th>
+            <th class="num">On hand</th>
+            <th class="num">Reorder at</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in low_stock %}
+          <tr>
+            <td>
+              <a class="mono" href="{% url 'catalog:product_detail' row.product_id %}">{{ row.product.sku }}</a>
+              <div class="muted">{{ row.product.name }}</div>
+            </td>
+            <td>{{ row.warehouse.code }}</td>
+            <td class="num">{{ row.quantity_on_hand }}</td>
+            <td class="num"><span class="badge badge-low">{{ row.product.reorder_level }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">Nothing under reorder level.</div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>By warehouse</h2>
+    </div>
+    <div class="panel-body" style="padding:0">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>Site</th>
+            <th class="num">SKUs</th>
+            <th class="num">Units</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for wh in warehouse_summary %}
+          <tr>
+            <td>
+              <span class="mono">{{ wh.warehouse__code }}</span>
+              <div class="muted">{{ wh.warehouse__name }}</div>
+            </td>
+            <td class="num">{{ wh.sku_count }}</td>
+            <td class="num">{{ wh.units|default:0 }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" class="empty">No stock yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<section class="panel" style="margin-top:1rem">
+  <div class="panel-head">
+    <h2>Recent movements</h2>
+    <a href="{% url 'inventory:movement_list' %}">Full log</a>
+  </div>
+  <div class="panel-body" style="padding:0">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>When</th>
+          <th>Type</th>
+          <th>SKU</th>
+          <th>Warehouse</th>
+          <th class="num">Qty</th>
+          <th>Reference</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in recent_moves %}
+        <tr>
+          <td class="mono">{{ m.created_at|date:"Y-m-d H:i" }}</td>
+          <td>{{ m.get_movement_type_display }}</td>
+          <td class="mono">{{ m.product.sku }}</td>
+          <td>{{ m.warehouse.code }}</td>
+          <td class="num">{{ m.quantity }}</td>
+          <td class="mono">{{ m.reference|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="empty">No movements yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
